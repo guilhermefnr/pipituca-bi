@@ -1,4 +1,3 @@
-# build_period_report.py
 import os
 import argparse
 import pandas as pd
@@ -470,9 +469,29 @@ if __name__ == "__main__":
             vendor_daily, 
             ["VENDA_BRUTA", "DEVOLUCOES", "VENDA_LIQUIDA"]
         )
-        
-        # Renomeia e seleciona apenas a coluna Venda Líquida
-        vendor_daily = vendor_daily[["DATA", "VENDEDOR", "VENDA_LIQUIDA"]].rename(
+
+        # ---------- Atribuição de Ponto de Venda (PDV) por vendedor/data ----------
+        def atribuir_pdv(row):
+            vend = str(row["VENDEDOR"]).strip().upper()
+            data = pd.to_datetime(row["DATA"])
+
+            if vend == "ADMINISTRADOR":
+                if data <= pd.Timestamp("2026-05-31"):
+                    return "BUENA VISTA"
+                else:
+                    return "PASSEIO DAS ÁGUAS"
+            elif vend in ("ADMLOJA", "ISABELLA", "SIMEIRE", "DAY", "KAREN",
+                          "VENDA VIRTUAL ISABELLA", "VENDA VIRTUAL SIMEIRE"):
+                return "BUENA VISTA"
+            elif vend in ("ANA CLARA BUENO", "ANA SOPHIA"):
+                return "PASSEIO DAS ÁGUAS"
+            else:
+                return "Não Definido"
+
+        vendor_daily["Ponto de Venda - PDV"] = vendor_daily.apply(atribuir_pdv, axis=1)
+
+        # Renomeia e seleciona Vendedor + PDV + Venda Líquida
+        vendor_daily = vendor_daily[["DATA", "VENDEDOR", "Ponto de Venda - PDV", "VENDA_LIQUIDA"]].rename(
             columns={"DATA": "Data", "VENDEDOR": "Vendedor", "VENDA_LIQUIDA": "Venda Líquida"}
         )
         

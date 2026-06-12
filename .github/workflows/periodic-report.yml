@@ -130,7 +130,7 @@ jobs:
                   text_columns = set()
                   for idx, col in enumerate(header):
                       col_lower = col.strip().lower()
-                      if col_lower in ["data", "vendedor", "dia da semana"]:
+                      if col_lower in ["data", "vendedor", "dia da semana", "ponto de venda - pdv"]:
                           text_columns.add(idx)
                   
                   # Converte todas as outras colunas para float (se possível)
